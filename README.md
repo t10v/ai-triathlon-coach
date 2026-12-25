@@ -58,3 +58,7 @@ The coach checks your recent training and recovery, answers, and updates the cal
 This is not medical advice. AI can be wrong, so use your own judgment and see a professional about pain, illness or injury.
 
 This is a personal project, not affiliated with Anthropic, Garmin or Intervals.icu.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
