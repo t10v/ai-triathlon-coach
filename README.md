@@ -53,7 +53,7 @@ The coach checks your recent training and recovery, answers, and updates the cal
 - Keep your real coach folder and Claude's memory out of public repos. They will hold health and location details.
 - Never commit your Intervals.icu API key or `~/.claude.json`.
 - The included settings let the coach change your Intervals.icu calendar without asking each time. Remove `mcp__intervals-icu` from the `allow` list if you want to approve each action.
-- The `deny` list reduces risk, but it is not a sandbox. Use a VM that holds nothing else important.
+- The `deny` list reduces risk, but it is not a sandbox. Run the coach as its own user without `sudo`, on a VM that holds nothing else important.
 
 This is not medical advice. AI can be wrong, so use your own judgment and see a professional about pain, illness or injury.
 

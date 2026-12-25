@@ -1,6 +1,6 @@
 # Setup
 
-These steps assume Ubuntu 24.04 and a normal, non-root user. The original runs on a VM with 4 cores and 4 GB of RAM.
+These steps assume Ubuntu 24.04 and an admin account that can use `sudo`. The original runs on a VM with 4 cores and 4 GB of RAM.
 
 You need a Claude account that can use Claude Code and Remote Control, an Intervals.icu account, and a Garmin Connect account.
 
@@ -14,16 +14,39 @@ In Intervals.icu settings, connect Garmin and turn on:
 
 Set your FTP, threshold heart rate and pace zones there too. Every workout target depends on them.
 
-## 2. Install the tools on the VM
+## 2. Create a user for the coach
+
+Run Claude Code as its own user with no `sudo` rights. If something goes wrong, the coach can't make admin changes to the VM.
+
+From your admin account:
+
+```bash
+sudo adduser coach
+sudo loginctl enable-linger coach
+```
+
+Don't add `coach` to the `sudo` group. The second command lets the coach's service start at boot and run while nobody is logged in.
+
+Then switch to the new user:
+
+```bash
+sudo -iu coach
+echo 'export XDG_RUNTIME_DIR=/run/user/$(id -u)' >> ~/.bashrc
+source ~/.bashrc
+```
+
+The `XDG_RUNTIME_DIR` line lets `systemctl --user` work after switching users this way. Run every step below as `coach`.
+
+## 3. Install the tools
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-`uv` provides `uvx`, which runs the community Intervals.icu connector.
+`uv` provides `uvx`, which runs the community Intervals.icu connector. Neither install needs `sudo`. Log out and back in as `coach` afterward so both commands are found.
 
-## 3. Create the project
+## 4. Create the project
 
 From the root of this repo:
 
@@ -32,7 +55,7 @@ mkdir -p ~/mycoach
 cp -r templates/project/. ~/mycoach/
 ```
 
-## 4. Connect Intervals.icu
+## 5. Connect Intervals.icu
 
 There are two options.
 
@@ -53,7 +76,7 @@ unset ICU_KEY
 
 Reading the key this way keeps it out of your shell history. Claude Code stores it in `~/.claude.json`. Never commit or share that file.
 
-## 5. Sign in and test
+## 6. Sign in and test
 
 ```bash
 cd ~/mycoach
@@ -62,7 +85,7 @@ claude
 
 Sign in, trust the folder, and run `/mcp` to check the connection. Then ask: *"Show me my last 7 days of training."*
 
-## 6. Keep it running
+## 7. Keep it running
 
 From the root of this repo:
 
@@ -71,10 +94,9 @@ mkdir -p ~/.config/systemd/user
 cp templates/systemd/coach.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now coach
-sudo loginctl enable-linger "$USER"
 ```
 
-The last line lets the service run while you are logged out and start again after a reboot. Check it with:
+Check it with:
 
 ```bash
 systemctl --user status coach
@@ -82,7 +104,7 @@ systemctl --user status coach
 
 "Coach" should now appear in the Claude app, so you can message it from your phone.
 
-## 7. Introduce yourself
+## 8. Introduce yourself
 
 Send this as your first message:
 
