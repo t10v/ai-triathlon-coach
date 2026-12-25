@@ -1,0 +1,11 @@
+# Never commit credentials or personal training data
+.env
+*.env
+.claude.json
+.claude/settings.local.json
+memory/
+!templates/memory/
+*.fit
+*.gpx
+*.tcx
+*.csv
